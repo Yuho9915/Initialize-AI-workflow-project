@@ -1,0 +1,14 @@
+{
+  "name": "ai-workflow-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "全流程AI协同工作平台",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "concurrently \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+    "start": "concurrently \"npm --prefix backend run start\" \"npm --prefix frontend run dev\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

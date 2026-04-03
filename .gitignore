@@ -1,0 +1,30 @@
+# 前端相关过滤
+node_modules/
+dist/
+.env
+.env.*
+.vscode/
+*.log
+
+# 后端相关过滤
+backend/node_modules/
+backend/.env
+backend/env.*
+backend/uploads/*
+backend/database.sqlite*
+backend/*.log
+
+# 系统垃圾文件过滤
+.DS_Store
+Thumbs.db
+
+# 进程与日志文件过滤
+pm2logs/
+*.pid
+*.seed
+
+# 冗余调试与临时文件过滤
+check_*.ps1
+patch_*.js
+*.tmp
+*.temp
