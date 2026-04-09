@@ -2,6 +2,7 @@ export const STAGES = [
   'requirement',
   'design',
   'development',
+  'backend',
   'testing',
   'operations'
 ];
@@ -9,7 +10,8 @@ export const STAGES = [
 export const STAGE_LABELS = {
   requirement: '需求',
   design: '设计',
-  development: '研发',
+  development: '前端',
+  backend: '后端',
   testing: '测试',
   operations: '运营'
 };

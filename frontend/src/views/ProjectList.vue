@@ -1,6 +1,18 @@
 <template>
   <div class="page projectlist-page">
     <section class="pl-hero ui-card">
+      <div class="pl-hero-account-wrap">
+        <el-dropdown trigger="click" placement="bottom-end" class="hero-menu-dropdown" @command="handleAccountCommand">
+          <span class="hero-account-trigger" aria-label="账号菜单">
+            <el-avatar :size="44" class="hero-account-avatar">A</el-avatar>
+          </span>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
       <div class="pl-hero-left">
         <div class="pl-hero-topbar">
           <p class="pl-kicker">AI WORKFLOW STUDIO</p>
@@ -37,26 +49,6 @@
       </div>
 
       <div class="pl-hero-illustration" aria-hidden="true">
-        <el-popover placement="bottom-end" trigger="click" width="220">
-          <template #reference>
-            <button class="hero-menu-btn hero-menu-floating" type="button" aria-label="更多菜单">
-              <span></span><span></span><span></span>
-            </button>
-          </template>
-          <div class="hero-menu-popover">
-            <div class="hero-menu-item">
-              <div class="hero-avatar">PM</div>
-              <div>
-                <strong>产品经理账号</strong>
-                <p>pm@ai-workflow.local</p>
-              </div>
-            </div>
-            <div class="hero-menu-item">
-              <el-icon><Setting /></el-icon>
-              <span>设置</span>
-            </div>
-          </div>
-        </el-popover>
         <img class="hero-figure-img" src="/images/product-manager.png" alt="产品经理插画" />
       </div>
     </section>
@@ -249,8 +241,9 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
-import { Filter, Operation, Right, Setting, Sort } from '@element-plus/icons-vue';
-import { createProject, deleteProject, fetchProjectDetail, fetchProjects } from '../api';
+import { Filter, Operation, Right, Sort } from '@element-plus/icons-vue';
+import { createProject, deleteProject, fetchProjectDetail, fetchProjects, clearAuthToken } from '../api';
+import { STAGES, STAGE_LABELS } from '../../../backend/src/constants.js';
 
 const router = useRouter();
 const projects = ref([]);
@@ -312,18 +305,16 @@ const urgencyOptions = [
 const selectedUrgencyFilter = ref('');
 const urgencyFilterVisible = ref(false);
 
-const allStageOptions = [
-  { key: 'requirement', label: '需求' },
-  { key: 'design', label: '设计' },
-  { key: 'development', label: '研发' },
-  { key: 'testing', label: '测试' },
-  { key: 'operations', label: '运营' }
-];
+const allStageOptions = STAGES.map((key) => ({
+  key,
+  label: STAGE_LABELS[key]
+}));
 
 const stageColorMap = {
   requirement: '#4E5969',
   design: '#13C2C2',
   development: '#EB2F96',
+  backend: '#7B61FF',
   testing: '#597EF7',
   operations: '#0FC6C2'
 };
@@ -337,23 +328,13 @@ const getStateColor = (projectId) => {
   return (stageKey && stageColorMap[stageKey]) || '#4E5969';
 };
 
-const stageLabelMap = {
-  requirement: '需求',
-  design: '设计',
-  development: '研发',
-  testing: '测试',
-  operations: '运营'
-};
+const stageLabelMap = STAGE_LABELS;
 
-const stageOptionsOrder = ['requirement', 'design', 'development', 'testing', 'operations'];
+const stageOptionsOrder = STAGES;
 
 const stageFilterOptions = [
   { label: '全部环节', value: 'all' },
-  { label: '需求', value: '需求' },
-  { label: '设计', value: '设计' },
-  { label: '研发', value: '研发' },
-  { label: '测试', value: '测试' },
-  { label: '运营', value: '运营' }
+  ...STAGES.map((key) => ({ label: STAGE_LABELS[key], value: STAGE_LABELS[key] }))
 ];
 
 const formatDate = (value) => {
@@ -431,6 +412,12 @@ const filteredAndSortedProjects = computed(() => {
 
 const goDetail = (id) => {
   router.push(`/projects/${id}`);
+};
+
+const handleAccountCommand = (command) => {
+  if (command !== 'logout') return;
+  clearAuthToken();
+  router.push('/login');
 };
 
 const removeProjectDialogHistory = (projectId) => {
@@ -560,7 +547,7 @@ const submitCreate = async () => {
   }
 
   // 按固定顺序排序选中的环节
-  const stageOrder = ['requirement', 'design', 'development', 'testing', 'operations'];
+  const stageOrder = STAGES;
   const sortedStages = form.selectedStages.slice().sort(
     (a, b) => stageOrder.indexOf(a) - stageOrder.indexOf(b)
   );
@@ -584,3 +571,40 @@ const submitCreate = async () => {
 
 onMounted(loadProjects);
 </script>
+
+<style scoped>
+.pl-hero {
+  position: relative;
+}
+
+.pl-hero-account-wrap {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 3;
+}
+
+.hero-menu-dropdown {
+  display: inline-flex;
+}
+
+.hero-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.hero-account-avatar {
+  background: linear-gradient(135deg, #7b61ff 0%, #5b8cff 100%);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(91, 140, 255, 0.22);
+}
+
+@media (max-width: 768px) {
+  .pl-hero-account-wrap {
+    top: 18px;
+    right: 18px;
+  }
+}
+</style>

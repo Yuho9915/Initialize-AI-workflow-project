@@ -5,9 +5,11 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { getDb } from './db/index.js';
+import { initDemoData } from './db/initDemoData.js';
 import projectRoutes from './routes/projects.js';
 import aiRoutes from './routes/ai.js';
 import fileRoutes from './routes/files.js';
+import authRoutes from './routes/auth.js';
 
 dotenv.config();
 
@@ -62,6 +64,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/projects', projectRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/files', fileRoutes);
+app.use('/api', authRoutes);
 
 app.use((_req, res) => {
   return res.status(404).json({ message: '接口不存在，请检查 /api 路径' });
@@ -76,6 +79,7 @@ app.use((err, _req, res, _next) => {
 async function bootstrap() {
   try {
     await getDb();
+    await initDemoData();
     const server = app.listen(port, () => {
       console.log(`Backend started: http://localhost:${port}`);
     });

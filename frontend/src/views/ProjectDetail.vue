@@ -167,7 +167,8 @@ const encodeFileForUpload = (rawFile) =>
 const stageOptions = [
   { key: 'requirement', label: '需求' },
   { key: 'design', label: '设计' },
-  { key: 'development', label: '研发' },
+  { key: 'development', label: '前端' },
+  { key: 'backend', label: '后端' },
   { key: 'testing', label: '测试' },
   { key: 'operations', label: '运营' }
 ];
@@ -190,6 +191,7 @@ const stageColorMap = {
   requirement: '#4E5969',
   design: '#13C2C2',
   development: '#EB2F96',
+  backend: '#7B61FF',
   testing: '#597EF7',
   operations: '#0FC6C2'
 };
@@ -200,7 +202,8 @@ const stageDependencyMap = {
   requirement: [],
   design: ['requirement'],
   development: ['requirement', 'design'],
-  testing: ['requirement', 'design', 'development'],
+  backend: ['requirement', 'design', 'development'],
+  testing: ['requirement', 'design', 'development', 'backend'],
   operations: ['requirement']
 };
 
@@ -300,7 +303,7 @@ const goAiPageByStage = async (stage) => {
   await loadDetail();
   const stageMap = {
     requirement: 'requirement', design: 'design', development: 'development',
-    technology: 'development', testing: 'testing', operations: 'operations'
+    backend: 'backend', technology: 'development', testing: 'testing', operations: 'operations'
   };
   const targetStage = stageMap[stage] || 'requirement';
   const { contextItems } = buildStageContext(targetStage);

@@ -21,6 +21,21 @@ const aiClient = axios.create({
   }
 });
 
+const OUTPUT_RULE_SUFFIX = `【⚠️ 输出格式铁律·绝对禁止项】
+🚫 严禁输出任何冗余结尾内容：禁止出现 --- 分隔线、（完）、EOF、End Of File、文档结束、输出完成、谢谢使用、Final、All Done、完毕、Thank You、版本号、日期、版权声明、检查通过、落款等所有非核心内容
+🚫 严禁重复输出结束标识，严禁追加任何装饰性符号、注释、话术
+🚫 仅输出核心业务内容/代码/文案正文，内容输出完毕立即终止，不追加任何额外文字
+🚫 输出内容保持纯净、无多余字符、无无关后缀、无任何装饰性内容
+【✅ 唯一输出规则】
+只返回用户需要的核心结果，无任何多余后缀、无分隔线、无结束话术、无落款、无版本信息`;
+
+function appendOutputRule(prompt) {
+  const base = String(prompt || '').trim();
+  if (!base) return OUTPUT_RULE_SUFFIX;
+  if (base.includes('【⚠️ 输出格式铁律·绝对禁止项】')) return base;
+  return `${base}\n\n${OUTPUT_RULE_SUFFIX}`;
+}
+
 export async function generateStageContent({ projectName, projectDescription, stage, extraPrompt }) {
   if (!apiKey) {
     throw new Error('ARK_API_KEY 未配置');
@@ -46,7 +61,9 @@ export async function generateStageContent({ projectName, projectDescription, st
 输出使用中文，结构清晰，包含小标题和要点。`
   };
 
-  const systemPrompt = stageSystemPrompts[stage] || `你是专业的项目协同助手，请基于输入内容，生成高质量的${stageLabel}阶段文档。输出使用中文，结构清晰，包含小标题和要点。`;
+  const systemPrompt = appendOutputRule(
+    stageSystemPrompts[stage] || `你是专业的项目协同助手，请基于输入内容，生成高质量的${stageLabel}阶段文档。输出使用中文，结构清晰，包含小标题和要点。`
+  );
 
   // 解析 extraPrompt 中携带的上环节附件 fileId，读取真实内容注入 prompt
   let attachmentSection = '';
@@ -86,15 +103,13 @@ export async function generateStageContent({ projectName, projectDescription, st
         attachmentSection = `\n\n【上环节附件内容】\n${parts.join('\n\n---\n')}`;
       }
 
-      // Build multimodal user message if images present
       if (imageResults.length > 0) {
-        // 提取 extraPrompt 里的上环节产物文字（去除 fileId 行，保留产物内容）
         const cleanExtraPrompt = String(extraPrompt || '')
           .split('\n')
-          .filter(line => !line.match(/fileId[=:]/i))
+          .filter((line) => !line.match(/fileId[=:]/i))
           .join('\n')
           .trim();
-        const textContent = `【当前任务】：生成「${stageLabel}」阶段文档，请严格聚焦本阶段内容。\n\n项目名称：${projectName}\n项目描述：${projectDescription || '暂无'}\n\n【上环节产物与要求】\n${cleanExtraPrompt || '无'}${attachmentSection}\n\n请综合以上文字内容和下方图片附件，生成可直接落地执行的${stageLabel}阶段内容。`;
+        const textContent = appendOutputRule(`【当前任务】：生成「${stageLabel}」阶段文档，请严格聚焦本阶段内容。\n\n项目名称：${projectName}\n项目描述：${projectDescription || '暂无'}\n\n【上环节产物与要求】\n${cleanExtraPrompt || '无'}${attachmentSection}\n\n请综合以上文字内容和下方图片附件，生成可直接落地执行的${stageLabel}阶段内容。`);
         const userMessageContent = [
           { type: 'text', text: textContent },
           ...imageResults.map((img) => ({
@@ -137,13 +152,12 @@ export async function generateStageContent({ projectName, projectDescription, st
     console.warn('[aiService] 附件内容读取异常:', err.message);
   }
 
-  // 整理最终 userPrompt：将上环节产物内容与用户追加要求分开，结构清晰
   const cleanExtraForText = String(extraPrompt || '')
     .split('\n')
-    .filter(line => !line.match(/fileId[=:]/i))
+    .filter((line) => !line.match(/fileId[=:]/i))
     .join('\n')
     .trim();
-  const userPrompt = `【当前任务】：生成「${stageLabel}」阶段文档，请严格聚焦本阶段内容。\n\n项目名称：${projectName}\n项目描述：${projectDescription || '暂无'}\n\n【上环节产物与附加要求】\n${cleanExtraForText || '无'}${attachmentSection}\n\n请生成可直接落地执行的${stageLabel}阶段内容。`;
+  const userPrompt = appendOutputRule(`【当前任务】：生成「${stageLabel}」阶段文档，请严格聚焦本阶段内容。\n\n项目名称：${projectName}\n项目描述：${projectDescription || '暂无'}\n\n【上环节产物与附加要求】\n${cleanExtraForText || '无'}${attachmentSection}\n\n请生成可直接落地执行的${stageLabel}阶段内容。`);
 
   const candidateModels = [endpoint, model];
   let lastError = null;

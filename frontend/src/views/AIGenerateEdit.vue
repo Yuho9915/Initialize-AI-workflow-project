@@ -155,7 +155,8 @@ const currentStage = ref(route.query.stage || 'requirement');
 const stageLabelMap = {
   requirement: '需求',
   design: '设计',
-  development: '研发',
+  development: '前端',
+  backend: '后端',
   testing: '测试',
   operations: '运营'
 };
@@ -164,7 +165,8 @@ const stageDependencyMap = {
   requirement: [],
   design: ['requirement'],
   development: ['requirement', 'design'],
-  testing: ['requirement', 'design', 'development'],
+  backend: ['requirement', 'design', 'development'],
+  testing: ['requirement', 'design', 'development', 'backend'],
   operations: ['requirement']
 };
 

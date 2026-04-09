@@ -34,7 +34,7 @@ request.interceptors.response.use(
     } else if (status >= 500) {
       ElMessage.error(serverMsg || '服务器错误，请稍后重试');
     } else if (status === 401 || status === 403) {
-      ElMessage.warning('没有权限访问该资源');
+      // permission warning hidden intentionally
     } else if (serverMsg) {
       // Let caller handle 4xx with message
     } else if (!error?.response) {

@@ -1,6 +1,8 @@
 import request from '../utils/request';
 import axios from 'axios';
 
+const AUTH_TOKEN_KEY = 'demo_auth_token';
+
 const STAGE_ENDPOINT_MAP = {
   requirement: '/ai/require',
   design: '/ai/design',
@@ -8,6 +10,26 @@ const STAGE_ENDPOINT_MAP = {
   testing: '/ai/test',
   operations: '/ai/operate'
 };
+
+export function login(payload) {
+  return request.post('/login', payload);
+}
+
+export function saveAuthToken(token) {
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
+}
+
+export function clearAuthToken() {
+  localStorage.removeItem(AUTH_TOKEN_KEY);
+}
+
+export function getAuthToken() {
+  return localStorage.getItem(AUTH_TOKEN_KEY) || '';
+}
+
+export function isLoggedIn() {
+  return Boolean(getAuthToken());
+}
 
 export function createProject(payload) {
   return request.post('/projects', payload);
